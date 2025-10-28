@@ -12,7 +12,6 @@ people = {}
 # Maps movie_ids to a dictionary of: title, year, stars (a set of person_ids)
 movies = {}
 
-
 def load_data(directory):
     """
     Load data from CSV files into memory.
@@ -56,6 +55,7 @@ def main():
     if len(sys.argv) > 2:
         sys.exit("Usage: python degrees.py [directory]")
     directory = sys.argv[1] if len(sys.argv) == 2 else "large"
+    #directory = "large"
 
     # Load data from files into memory
     print("Loading data...")
@@ -63,9 +63,13 @@ def main():
     print("Data loaded.")
 
     source = person_id_for_name(input("Name: "))
+    #source = person_id_for_name("Emma Watson")
+    
     if source is None:
         sys.exit("Person not found.")
     target = person_id_for_name(input("Name: "))
+    #target = person_id_for_name("Jennifer Lawrence")
+    
     if target is None:
         sys.exit("Person not found.")
 
@@ -92,8 +96,30 @@ def shortest_path(source, target):
     If no possible path, returns None.
     """
 
-    # TODO
-    raise NotImplementedError
+    frontier = QueueFrontier()
+    frontier.add(Node(source, None, None))
+
+    explored = set()
+    explored.add(source)
+
+    while not frontier.empty():
+        node = frontier.remove()
+        person = node.person
+
+        if person == target:
+            list = []
+            while node.parent != None:
+                list.append((node.movie, node.person))
+                node = node.parent
+            list.reverse()
+            return list
+        
+        neighbors = neighbors_for_person(person)
+        for neighbor in neighbors:
+            if not neighbor in explored and frontier.contains(neighbor[1]) == False:
+                explored.add(neighbor)
+                frontier.add(Node(neighbor[1], neighbor[0], node))
+    return None
 
 
 def person_id_for_name(name):
